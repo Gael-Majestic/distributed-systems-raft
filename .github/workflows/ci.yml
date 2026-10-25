@@ -8,13 +8,19 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -26,10 +32,12 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
+      - name: Type-check (mypy --strict)
+        run: mypy
       - name: Test (scenarios, Figure 8, fault injection)
         run: pytest --cov=raftlab --cov-report=term-missing
       - name: Demo
         run: raftlab demo
       - name: Extended fault injection
-        if: matrix.python-version == '3.13'
+        if: matrix.python-version == '3.14'
         run: raftlab chaos --seeds 200 --drop 0.1

@@ -143,8 +143,8 @@ class Cluster:
                 for index, (term, command, commit_term) in self.committed.items():
                     if commit_term >= node.current_term:
                         continue
-                    entry = node.log[index - 1] if index <= node.last_index else None
-                    if entry is None or (entry.term, entry.command) != (term, command):
+                    held = node.log[index - 1] if index <= node.last_index else None
+                    if held is None or (held.term, held.command) != (term, command):
                         raise SafetyViolation(
                             f"leader {node.node_id} lacks entry {index} committed in term {commit_term}"
                         )

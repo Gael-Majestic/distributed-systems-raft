@@ -4,12 +4,21 @@ from __future__ import annotations
 
 import argparse
 import time
+from collections.abc import Callable
 
 from . import __version__
 from .chaos import run_chaos
 from .cluster import Cluster
 from .hashring import HashRing
 from .kv import Command
+
+
+def _require_leader(cluster: Cluster) -> str:
+    """The demo cannot continue without a leader; with five healthy nodes one is always elected."""
+    leader = cluster.wait_for_leader()
+    if leader is None:
+        raise RuntimeError("no leader was elected")
+    return leader
 
 
 def cmd_demo(args: argparse.Namespace) -> int:
@@ -20,7 +29,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
         print(f"\n== {text}")
 
     say("Five nodes start as followers; the first election timeout to expire starts an election")
-    leader = cluster.wait_for_leader()
+    leader = _require_leader(cluster)
     say("The client writes three keys through the leader")
     for key, value in (("a", 1), ("b", 2), ("c", 3)):
         cluster.submit("set", key, value)
@@ -29,7 +38,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
 
     say(f"The leader {leader} crashes; the others notice missing heartbeats and elect a new leader")
     cluster.crash(leader)
-    new_leader = cluster.wait_for_leader()
+    new_leader = _require_leader(cluster)
     cluster.submit("set", "d", 4)
 
     say(f"{leader} restarts with its term and log, and catches up from the new leader")
@@ -124,7 +133,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    handler: Callable[[argparse.Namespace], int] = args.func
+    return handler(args)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # Distributed Systems: Raft on a Deterministic Simulator
 
 [![CI](https://github.com/Gael-Majestic/distributed-systems-raft/actions/workflows/ci.yml/badge.svg)](https://github.com/Gael-Majestic/distributed-systems-raft/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-none-brightgreen)
 
 An implementation of the **Raft consensus algorithm** (Ongaro & Ousterhout, 2014), tested the way
@@ -25,6 +25,7 @@ git clone https://github.com/Gael-Majestic/distributed-systems-raft.git
 cd distributed-systems-raft
 python -m pip install -e ".[dev]"
 python -m pytest          # 54 tests, ~6 s
+mypy                      # strict type check of src/
 raftlab demo              # narrated scenario with an event timeline
 raftlab chaos --seeds 100 # randomised fault injection
 raftlab ring              # consistent hashing experiment
@@ -71,6 +72,7 @@ $ raftlab chaos --seeds 100
 | Paper replay | Figure 8, with delivery controlled message by message | [`test_figure8.py`](tests/test_figure8.py) |
 | Fault injection | 45 seeded random histories in CI (3, 5 and 7 nodes, up to 25% loss); liveness and durability checked after recovery | [`test_chaos.py`](tests/test_chaos.py) |
 | Testing the tests | a planted voting bug must be caught by the checker | [`test_chaos.py`](tests/test_chaos.py) |
+| Types | `mypy --strict` over the whole package, in CI | [`pyproject.toml`](pyproject.toml) |
 
 Before release the fault injector ran 750 histories (3 to 7 nodes, up to 25% message loss,
 latencies of 1 to 120 ms that reorder messages heavily) with no violation. It also found a real
