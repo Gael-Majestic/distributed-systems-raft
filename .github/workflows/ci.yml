@@ -34,7 +34,7 @@ jobs:
           ruff format --check .
       - name: Type-check (mypy --strict)
         run: mypy
-      - name: Test (scenarios, Figure 8, fault injection)
+      - name: Test (scenarios, Figure 8, fault injection, lecture examples)
         run: pytest --cov=raftlab --cov-report=term-missing
       - name: Demo
         run: raftlab demo

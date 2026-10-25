@@ -18,13 +18,29 @@ properties checked continuously**. The repository also contains **Lamport and ve
 - A step-by-step replay of **Figure 8** of the Raft paper, showing that the "obvious" commit rule
   loses a committed entry and the paper's rule does not.
 
+## Course: six lectures on distributed systems
+
+[`lectures/`](lectures/README.md) is a short course on the ideas every engineer working with
+databases, Kafka, Kubernetes or microservices needs. Each lecture explains the concepts and proves
+them with runnable examples on this repository's simulator; every example asserts its claims and
+runs in CI.
+
+| # | Lecture | Examples |
+|---|---|---|
+| 1 | [Why distributed systems are hard](lectures/01-why-distributed-systems-are-hard/README.md) | retries and idempotency keys; failure-detector timeouts |
+| 2 | [Time, clocks and ordering](lectures/02-time-clocks-and-ordering/README.md) | last-write-wins under clock skew; Lamport vs vector clocks |
+| 3 | [Replication and consistency](lectures/03-replication-and-consistency/README.md) | N/W/R quorums and stale reads; replication lag and session guarantees |
+| 4 | [Consensus with Raft](lectures/04-consensus-with-raft/README.md) | why majorities; Raft under crashes and a partition |
+| 5 | [Partitioning (sharding)](lectures/05-partitioning-and-sharding/README.md) | modulo vs consistent hashing; hot keys and salting |
+| 6 | [Distributed transactions](lectures/06-distributed-transactions/README.md) | two-phase commit and blocking; a saga with compensations |
+
 ## Quick start
 
 ```bash
 git clone https://github.com/Gael-Majestic/distributed-systems-raft.git
 cd distributed-systems-raft
 python -m pip install -e ".[dev]"
-python -m pytest          # 54 tests, ~6 s
+python -m pytest          # 67 tests, including every lecture example
 mypy                      # strict type check of src/
 raftlab demo              # narrated scenario with an event timeline
 raftlab chaos --seeds 100 # randomised fault injection
@@ -105,7 +121,8 @@ src/raftlab/
   hashring.py   consistent hashing with virtual nodes and replica lists
   cli.py        the `raftlab` command
 docs/           walkthroughs and exercises
-tests/          54 tests
+lectures/       the six-lecture course, with runnable examples
+tests/          67 tests (including every lecture example)
 ```
 
 ## References
