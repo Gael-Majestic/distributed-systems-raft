@@ -13,7 +13,7 @@ authors = [{ name = "Kalala Gaël Kapia" }]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff==0.17.2", "mypy==2.4.0"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff==0.17.2", "mypy==2.4.1"]
 
 [project.scripts]
 raftlab = "raftlab.cli:main"
